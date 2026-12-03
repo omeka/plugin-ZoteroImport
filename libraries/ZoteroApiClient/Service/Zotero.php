@@ -169,6 +169,7 @@ class ZoteroApiClient_Service_Zotero extends Zend_Rest_Client
     {
         $path = "/users/$userId/items/$itemKey/file";
         $params = $this->_filterParams($params);
+        self::getHttpClient()->setHeaders('Zotero-API-Key', $this->_privateKey ?: null);
         $this->_setConfig(array('maxredirects' => 0));
         $attempt = 0;
         while (true) {
@@ -284,6 +285,7 @@ class ZoteroApiClient_Service_Zotero extends Zend_Rest_Client
     {
         $path = "/groups/$groupId/items/$itemKey/file";
         $params = $this->_filterParams($params);
+        self::getHttpClient()->setHeaders('Zotero-API-Key', $this->_privateKey ?: null);
         $this->_setConfig(array('maxredirects' => 0));
         $attempt = 0;
         while (true) {
@@ -353,6 +355,7 @@ class ZoteroApiClient_Service_Zotero extends Zend_Rest_Client
     {
         $client = Zend_Feed::getHttpClient();
         $client->setHeaders('Accept-Encoding', '');
+        $client->setHeaders('Zotero-API-Key', $this->_privateKey ?: null);
         $client->setConfig(array('httpversion' => Zend_Http_Client::HTTP_0));
         
         $uri = $this->_getUri($path, $this->_filterParams($params));
@@ -371,16 +374,16 @@ class ZoteroApiClient_Service_Zotero extends Zend_Rest_Client
     }
     
     /**
-     * Filters the request parameters to include the private key if it exists.
-     * 
+     * Filters the request parameters to include the API version.
+     *
+     * The private key is sent in a header, not in the URL. Zotero rejects keys
+     * in the URL of file requests and discourages them in all others.
+     *
      * @param array Additional parameters for the request.
      * @return array
      */
     protected function _filterParams(array $params = array())
     {
-        if (!isset($params['key']) && $this->_privateKey) {
-            $params['key'] = $this->_privateKey;
-        }
         return array('v' => 2) + $params;
     }
     

@@ -8,6 +8,7 @@
 
 require_once 'ZoteroApiClient/Service/Zotero.php';
 require_once 'ZoteroImportItem.php';
+require_once 'ZoteroImport/FileIngest.php';
 require_once 'Omeka/Filter/Filename.php';
 require_once 'Zend/Uri.php';
 
@@ -101,7 +102,7 @@ class ZoteroImport_ImportProcess extends Omeka_Job_Process_AbstractProcess
                 $this->_itemMetadata = array('collection_id' => $this->_collectionId,
                                              'public'        => true);
                 $this->_elementTexts = array();
-                $this->_fileMetadata = array('file_transfer_type'  => 'Url',
+                $this->_fileMetadata = array('file_transfer_type'  => new ZoteroImport_FileIngest($this->_privateKey),
                                              'file_ingest_options' => array('ignore_invalid_files' => true));
 
                 // Map the title.
