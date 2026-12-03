@@ -8,7 +8,6 @@
 
 require_once 'ZoteroApiClient/Service/Zotero.php';
 require_once 'ZoteroImportItem.php';
-require_once 'ZoteroImport/FileIngest.php';
 require_once 'Omeka/Filter/Filename.php';
 require_once 'Zend/Uri.php';
 
@@ -32,7 +31,7 @@ class ZoteroImport_ImportProcess extends Omeka_Job_Process_AbstractProcess
 
     protected $_itemMetadata;
     protected $_elementTexts;
-    protected $_fileMetadata;
+    protected $_attachments;
 
     /**
      * Runs the import process.
@@ -102,8 +101,7 @@ class ZoteroImport_ImportProcess extends Omeka_Job_Process_AbstractProcess
                 $this->_itemMetadata = array('collection_id' => $this->_collectionId,
                                              'public'        => true);
                 $this->_elementTexts = array();
-                $this->_fileMetadata = array('file_transfer_type'  => new ZoteroImport_FileIngest($this->_privateKey),
-                                             'file_ingest_options' => array('ignore_invalid_files' => true));
+                $this->_attachments = array();
 
                 // Map the title.
                 $this->_elementTexts['Dublin Core']['Title'][] = array('text' => $this->_prepareText($item->title()), 'html' => false);
@@ -173,8 +171,7 @@ class ZoteroImport_ImportProcess extends Omeka_Job_Process_AbstractProcess
 
                 // Insert the item.
                 $omekaItem = insert_item($this->_itemMetadata,
-                                         $this->_elementTexts,
-                                         $this->_fileMetadata);
+                                         $this->_elementTexts);
 
                 // Save the Zotero item.
                 $this->_insertZoteroImportItem($omekaItem->id,
@@ -182,6 +179,9 @@ class ZoteroImport_ImportProcess extends Omeka_Job_Process_AbstractProcess
                                                null,
                                                $item->itemType(),
                                                $item->updated());
+
+                // Add the item's files.
+                $this->_addFiles($omekaItem);
 
                 release_object($item);
                 release_object($omekaItem);
@@ -321,19 +321,6 @@ class ZoteroImport_ImportProcess extends Omeka_Job_Process_AbstractProcess
             return;
         }
 
-        // Get the file URLs.
-        $method = "{$this->_libraryType}ItemFile";
-        $urls = $this->_client->$method($this->_libraryId, $element->key());
-
-        // Not all attachments have corresponding files in Amazon S3, so return
-        // those that do not.
-        if (!$urls['s3']) {
-            return;
-        }
-
-        // Name the file.
-        $uri = Zend_Uri::factory($urls['s3']);
-
         // Set the original filename
         $name = null;
         $links = $element->link();
@@ -348,23 +335,69 @@ class ZoteroImport_ImportProcess extends Omeka_Job_Process_AbstractProcess
             }
         }
 
-        if (!$name) {
-            $name = urldecode(basename($uri->getPath()));
-        }
-
-        // Set the file metadata.
-        $this->_fileMetadata['files'][] = array(
-            'source' => $urls['zotero'],
+        // The file is added after the item is saved. See _addFiles().
+        $this->_attachments[] = array(
+            'key' => $element->key(),
             'name' => $name,
-            // Set the title.
-            'metadata' => array(
-                'Dublin Core' => array(
-                    'Title' => array(
-                        array('text' => $element->title(), 'html' => false)
-                    ),
-                )
-            )
+            'title' => $element->title(),
         );
+    }
+
+    /**
+     * Adds the files of the item's Zotero attachments to the item.
+     *
+     * Asks Zotero where each file is stored just before Omeka downloads it,
+     * because the storage URL expires after 60 seconds.
+     *
+     * Logs a file that can't be imported and moves on to the next, so one bad
+     * file doesn't stop the import. A file that fails after Omeka has saved
+     * it, such as in another plugin's hook, stays on the item, possibly
+     * incomplete.
+     *
+     * @param Item $item
+     */
+    protected function _addFiles($item)
+    {
+        $method = "{$this->_libraryType}ItemFile";
+        foreach ($this->_attachments as $attachment) {
+            try {
+                // Get the file URLs.
+                $urls = $this->_client->$method($this->_libraryId, $attachment['key']);
+
+                // Not all attachments have corresponding files in Amazon S3, so
+                // skip those that do not.
+                if (!$urls['s3']) {
+                    continue;
+                }
+
+                // Name the file.
+                $name = $attachment['name'];
+                if (!$name) {
+                    $uri = Zend_Uri::factory($urls['s3']);
+                    $name = urldecode(basename($uri->getPath()));
+                }
+
+                // Pass the ID, not the item, so a file that failed to save
+                // isn't queued on the item and retried with the next file.
+                insert_files_for_item((int) $item->id, 'Url', array(
+                    'source' => $urls['s3'],
+                    'name' => $name,
+                    // Set the title.
+                    'metadata' => array(
+                        'Dublin Core' => array(
+                            'Title' => array(
+                                array('text' => $attachment['title'], 'html' => false)
+                            ),
+                        )
+                    )
+                ), array('ignore_invalid_files' => true));
+            } catch (Exception $e) {
+                _log(sprintf(
+                    'Zotero Import: error importing the file of Zotero attachment %s (Omeka item %s): %s',
+                    $attachment['key'], $item->id, $e->getMessage()
+                ), Zend_Log::ERR);
+            }
+        }
     }
 
    /**
