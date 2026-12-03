@@ -24,7 +24,7 @@ class ZoteroImport_IndexController extends Omeka_Controller_AbstractActionContro
         $form = $this->_getFeedForm();
         
         if (!$form->isValid($_POST)) {
-            $this->_helper->flashMessenger('There are errors in the form. Please check below and resubmit.', 'error');
+            $this->_helper->flashMessenger(__('There are errors in the form. Please check below and resubmit.'), 'error');
             $this->_assignFeedForm($form);
             $this->_assignImports();
             return $this->render('index');
@@ -69,7 +69,12 @@ class ZoteroImport_IndexController extends Omeka_Controller_AbstractActionContro
         $zoteroImport->process_id = $process->id;
         $zoteroImport->save();
         
-        $this->_helper->flashMessenger("Importing the $libraryType library. This may take a while.", 'success');
+        if ('group' == $libraryType) {
+            $message = __('Importing the group library. This may take a while.');
+        } else {
+            $message = __('Importing the user library. This may take a while.');
+        }
+        $this->_helper->flashMessenger($message, 'success');
         $this->_helper->redirector->goto('index');
     }
     
@@ -80,10 +85,10 @@ class ZoteroImport_IndexController extends Omeka_Controller_AbstractActionContro
     {
         $process = $this->_helper->db->getTable('Process')->find($this->_getParam('processId'));
         if (Omeka_Job_Process_Dispatcher::stopProcess($process)) {
-            $this->_helper->flashMessenger('The import process has been stopped.', 'success');
+            $this->_helper->flashMessenger(__('The import process has been stopped.'), 'success');
             $this->_helper->redirector->goto('index');
         } else {
-            $this->_helper->flashMessenger('The import process could not be stopped.', 'error');
+            $this->_helper->flashMessenger(__('The import process could not be stopped.'), 'error');
             $this->_assignFeedForm();
             $this->_assignImports();
             return $this->render('index');
@@ -99,7 +104,7 @@ class ZoteroImport_IndexController extends Omeka_Controller_AbstractActionContro
         $process = Omeka_Job_Process_Dispatcher::startProcess(self::PROCESS_CLASS_DELETE_IMPORT, 
                                                    null, 
                                                    array('processId' => $process->id));
-        $this->_helper->flashMessenger('Deleting the import. This may take a while', 'success');
+        $this->_helper->flashMessenger(__('Deleting the import. This may take a while'), 'success');
         $this->_helper->redirector->goto('index');
     }
     
@@ -240,11 +245,11 @@ class ZoteroImport_IndexController extends Omeka_Controller_AbstractActionContro
                 $feed = $z->$method($libraryId);
             }
             if (0 == $feed->count()) {
-                throw new Exception('No items found for this library');
+                throw new Exception(__('No items found for this library'));
             }
             return true;
         } catch (Exception $e) {
-            $this->_helper->flashMessenger($e->getMessage().'. This may indicate that the library or collection does not exist, you do not have access to the library, or the private key is invalid.', 'error');
+            $this->_helper->flashMessenger(__('%s. This may indicate that the library or collection does not exist, you do not have access to the library, or the private key is invalid.', $e->getMessage()), 'error');
             return false;
         }
     }
@@ -264,8 +269,8 @@ class ZoteroImport_IndexController extends Omeka_Controller_AbstractActionContro
              ->removeDecorator('HtmlTag');
         
         $form->addElement('text', 'feedUrl', array(
-            'label'       => 'Zotero Atom Feed URL', 
-            'description' => 'Enter the Atom feed URL of the Zotero user or group library or collection you want to import. This URL can be found on the library or collection page of the Zotero website, under "Subscribe to this feed."', 
+            'label'       => __('Zotero Atom Feed URL'), 
+            'description' => __('Enter the Atom feed URL of the Zotero user or group library or collection you want to import. This URL can be found on the library or collection page of the Zotero website, under "Subscribe to this feed."'), 
             'class'       => 'textinput', 
             'size'        => '40', 
             'required'    => true, 
@@ -281,8 +286,8 @@ class ZoteroImport_IndexController extends Omeka_Controller_AbstractActionContro
         ));
         
         $form->addElement('password', 'private_key', array(
-            'label'       => 'Private Key', 
-            'description' => 'Enter your Zotero private key. This is not required, but is necessary to access private libraries and collections and to download attachments (files and web snapshots).', 
+            'label'       => __('Private Key'), 
+            'description' => __('Enter your Zotero private key. This is not required, but is necessary to access private libraries and collections and to download attachments (files and web snapshots).'), 
             'class'       => 'textinput', 
             'size'        => '30', 
             'decorators'  => array(
@@ -296,7 +301,7 @@ class ZoteroImport_IndexController extends Omeka_Controller_AbstractActionContro
         ));
         
         $form->addElement('submit', 'submit', array(
-            'label' => 'Continue', 
+            'label' => __('Continue'), 
             'class' => 'submit', 
             'decorators' => array(
                 'ViewHelper'

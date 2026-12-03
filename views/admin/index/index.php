@@ -2,7 +2,7 @@
 <div id="primary">
 <?php echo flash(); ?>
 <?php echo $this->form; ?>
-<h2>Imports</h2>
+<h2><?php echo __('Imports'); ?></h2>
 <?php if (!count($this->imports)): ?>
 <p><?php echo __('No imports found.'); ?></p>
 <?php else: ?>
@@ -34,14 +34,14 @@
             <form action="<?php echo $this->url(array('action' => 'stop-import')); ?>" method="post">
                 <?php echo $this->formHidden('processId', $import->process_id); ?>
                 <?php echo $this->formSubmit('submit-stop-process', 
-                                            'Stop Import', 
+                                            __('Stop Import'), 
                                             array('class' => 'submit')); ?>
             </form>
             <?php else: ?>
             <form action="<?php echo $this->url(array('action' => 'delete-import')); ?>" method="post">
                 <?php echo $this->formHidden('processId', $import->process_id); ?>
                 <?php echo $this->formSubmit('submit-delete-process', 
-                                            'Delete Import', 
+                                            __('Delete Import'), 
                                             array('class' => 'submit delete')); ?>
             </form>
             <?php endif; ?></td>

@@ -3,8 +3,8 @@ class ZoteroImportPlugin extends Omeka_Plugin_AbstractPlugin
 {
     const ELEMENT_SET_NAME = 'Zotero';
 
-    protected $_hooks = array('install', 'uninstall', 'upgrade', 'define_acl',
-        'admin_items_search', 'items_browse_sql');
+    protected $_hooks = array('initialize', 'install', 'uninstall', 'upgrade',
+        'define_acl', 'admin_items_search', 'items_browse_sql');
 
     protected $_filters = array('admin_navigation_main');
 
@@ -167,6 +167,14 @@ class ZoteroImportPlugin extends Omeka_Plugin_AbstractPlugin
     );
 
     /**
+     * Add the translations.
+     */
+    public function hookInitialize()
+    {
+        add_translation_source(dirname(__FILE__) . '/languages');
+    }
+
+    /**
      * Install the plugin.
      */
     public function hookInstall()
@@ -303,7 +311,7 @@ class ZoteroImportPlugin extends Omeka_Plugin_AbstractPlugin
         echo '
         <div class="field">
             <div class="two columns alpha">
-                <label for="zotero_item_type">Zotero Item Type</label>
+                <label for="zotero_item_type">' . __('Zotero Item Type') . '</label>
             </div>
             <div class="five columns omega inputs">';
         echo $formSelect;

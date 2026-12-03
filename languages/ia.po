@@ -1,0 +1,130 @@
+# Translation for the Zotero Import plugin for Omeka.
+# Copyright (C) 2026 Digital Scholar
+# This file is distributed under the same license as the Omeka package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# 
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: ZoteroImport\n"
+"Report-Msgid-Bugs-To: https://github.com/omeka/plugin-ZoteroImport/issues\n"
+"POT-Creation-Date: 2012-01-09 21:49-0500\n"
+"PO-Revision-Date: 2026-12-03 21:15+0000\n"
+"Language-Team: Interlingua (https://app.transifex.com/omeka/teams/14184/ia/)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ia\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ZoteroImportPlugin.php:184
+#, php-format
+msgid ""
+"An element set by the name \"%s\" already exists. You must delete that "
+"element set to install this plugin."
+msgstr ""
+
+#: ZoteroImportPlugin.php:268 views/admin/index/index.php:1
+msgid "Zotero Import"
+msgstr ""
+
+#: ZoteroImportPlugin.php:314
+msgid "Zotero Item Type"
+msgstr ""
+
+#: controllers/IndexController.php:27
+msgid "There are errors in the form. Please check below and resubmit."
+msgstr ""
+
+#: controllers/IndexController.php:73
+msgid "Importing the group library. This may take a while."
+msgstr ""
+
+#: controllers/IndexController.php:75
+msgid "Importing the user library. This may take a while."
+msgstr ""
+
+#: controllers/IndexController.php:88
+msgid "The import process has been stopped."
+msgstr ""
+
+#: controllers/IndexController.php:91
+msgid "The import process could not be stopped."
+msgstr ""
+
+#: controllers/IndexController.php:107
+msgid "Deleting the import. This may take a while"
+msgstr ""
+
+#: controllers/IndexController.php:248
+msgid "No items found for this library"
+msgstr ""
+
+#: controllers/IndexController.php:252
+#, php-format
+msgid ""
+"%s. This may indicate that the library or collection does not exist, you do "
+"not have access to the library, or the private key is invalid."
+msgstr ""
+
+#: controllers/IndexController.php:272
+msgid "Zotero Atom Feed URL"
+msgstr ""
+
+#: controllers/IndexController.php:273
+msgid ""
+"Enter the Atom feed URL of the Zotero user or group library or collection "
+"you want to import. This URL can be found on the library or collection page "
+"of the Zotero website, under \"Subscribe to this feed.\""
+msgstr ""
+
+#: controllers/IndexController.php:289
+msgid "Private Key"
+msgstr ""
+
+#: controllers/IndexController.php:290
+msgid ""
+"Enter your Zotero private key. This is not required, but is necessary to "
+"access private libraries and collections and to download attachments (files "
+"and web snapshots)."
+msgstr ""
+
+#: controllers/IndexController.php:304
+msgid "Continue"
+msgstr ""
+
+#: views/admin/index/index.php:5
+msgid "Imports"
+msgstr ""
+
+#: views/admin/index/index.php:7
+msgid "No imports found."
+msgstr ""
+
+#: views/admin/index/index.php:13
+msgid "ID"
+msgstr ""
+
+#: views/admin/index/index.php:14
+msgid "Collection Name"
+msgstr ""
+
+#: views/admin/index/index.php:15
+msgid "Status"
+msgstr ""
+
+#: views/admin/index/index.php:16
+msgid "Started"
+msgstr ""
+
+#: views/admin/index/index.php:17
+msgid "Stopped"
+msgstr ""
+
+#: views/admin/index/index.php:37
+msgid "Stop Import"
+msgstr ""
+
+#: views/admin/index/index.php:44
+msgid "Delete Import"
+msgstr ""
